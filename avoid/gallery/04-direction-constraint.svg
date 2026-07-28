@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 240 140" width="240" height="140">
+<style>
+.shape{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.2}
+.route{fill:none;stroke:#3a6ea5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.route-pending{stroke-dasharray:4 3;opacity:0.55}
+.endpoint{fill:#3a6ea5}
+.endpoint-src{fill:#2f9159}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:10px;fill:#1d2330}
+</style>
+<path class="route" d="M0 0 L100 0 L100 100 L200 100"/>
+<circle class="endpoint endpoint-src" cx="0" cy="0" r="3"/>
+<circle class="endpoint" cx="200" cy="100" r="3"/>
+</svg>

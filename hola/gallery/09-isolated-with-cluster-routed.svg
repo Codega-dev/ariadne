@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 320 410" width="320" height="410">
+<style>
+.shape{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.2}
+.route{fill:none;stroke:#3a6ea5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.route-pending{stroke-dasharray:4 3;opacity:0.55}
+.endpoint{fill:#3a6ea5}
+.endpoint-src{fill:#2f9159}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:10px;fill:#1d2330}
+</style>
+<rect class="shape" x="160" y="100" width="120" height="60"/>
+<text class="label" x="164" y="112">s1</text>
+<rect class="shape" x="0" y="170" width="120" height="60"/>
+<text class="label" x="4" y="182">s2</text>
+<rect class="shape" x="10" y="0" width="120" height="60"/>
+<text class="label" x="14" y="12">s3</text>
+<rect class="shape" x="0" y="310" width="120" height="60"/>
+<text class="label" x="4" y="322">s4</text>
+<rect class="shape" x="160" y="310" width="120" height="60"/>
+<text class="label" x="164" y="322">s5</text>
+<path class="route" d="M160 130 L140 130 L140 200 L120 200"/>
+<circle class="endpoint endpoint-src" cx="160" cy="130" r="3"/>
+<circle class="endpoint" cx="120" cy="200" r="3"/>
+<path class="route" d="M60 170 L60 115 L70 115 L70 60"/>
+<circle class="endpoint endpoint-src" cx="60" cy="170" r="3"/>
+<circle class="endpoint" cx="70" cy="60" r="3"/>
+<path class="route" d="M130 30 L145 30 L145 130 L160 130"/>
+<circle class="endpoint endpoint-src" cx="130" cy="30" r="3"/>
+<circle class="endpoint" cx="160" cy="130" r="3"/>
+</svg>

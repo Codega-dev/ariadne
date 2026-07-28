@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -40 252 264" width="252" height="264">
+<style>
+.shape{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.2}
+.route{fill:none;stroke:#3a6ea5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.route-pending{stroke-dasharray:4 3;opacity:0.55}
+.endpoint{fill:#3a6ea5}
+.endpoint-src{fill:#2f9159}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:10px;fill:#1d2330}
+</style>
+<rect class="shape" x="0" y="0" width="100" height="100"/>
+<text class="label" x="4" y="12">s1</text>
+<path class="route" d="M204 200 L204 25 L100 25"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="95" cy="25" r="3"/>
+<path class="route" d="M212 200 L212 75 L100 75"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="95" cy="75" r="3"/>
+<path class="route" d="M188 200 L188 -12 L25 -12 L25 0"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="25" cy="5" r="3"/>
+<path class="route" d="M196 200 L196 -20 L75 -20 L75 0"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="75" cy="5" r="3"/>
+<path class="route" d="M200 196 L25 196 L25 100"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="25" cy="95" r="3"/>
+<path class="route" d="M200 204 L75 204 L75 100"/>
+<circle class="endpoint endpoint-src" cx="200" cy="200" r="3"/>
+<circle class="endpoint" cx="75" cy="95" r="3"/>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-184 -24 488 228" width="488" height="228">
+<style>
+.node{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.4}
+.edge{fill:none;stroke:#3a6ea5;stroke-width:1.6;stroke-linecap:round}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:#1d2330;dominant-baseline:middle;text-anchor:middle}
+</style>
+<line class="edge" x1="60" y1="30" x2="220" y2="150"/>
+<line class="edge" x1="60" y1="30" x2="-100" y2="150"/>
+<line class="edge" x1="60" y1="150" x2="60" y2="30"/>
+<rect class="node" x="160" y="120" width="120" height="60"/>
+<text class="label" x="220" y="150">Users</text>
+<rect class="node" x="-160" y="120" width="120" height="60"/>
+<text class="label" x="-100" y="150">Groups</text>
+<rect class="node" x="0" y="0" width="120" height="60"/>
+<text class="label" x="60" y="30">Memberships</text>
+<rect class="node" x="0" y="120" width="120" height="60"/>
+<text class="label" x="60" y="150">Tickets</text>
+</svg>

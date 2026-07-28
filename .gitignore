@@ -1,0 +1,7 @@
+# Go build output
+*.exe
+*.test
+*.out
+
+# Editor / OS cruft
+.DS_Store

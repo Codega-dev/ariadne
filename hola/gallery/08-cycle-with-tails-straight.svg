@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -144 508 518" width="508" height="518">
+<style>
+.node{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.4}
+.edge{fill:none;stroke:#3a6ea5;stroke-width:1.6;stroke-linecap:round}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:#1d2330;dominant-baseline:middle;text-anchor:middle}
+</style>
+<line class="edge" x1="220" y1="130" x2="60" y2="200"/>
+<line class="edge" x1="60" y1="200" x2="70" y2="30"/>
+<line class="edge" x1="70" y1="30" x2="220" y2="130"/>
+<line class="edge" x1="220" y1="130" x2="400" y2="130"/>
+<line class="edge" x1="60" y1="200" x2="60" y2="320"/>
+<line class="edge" x1="70" y1="30" x2="70" y2="-90"/>
+<rect class="node" x="160" y="100" width="120" height="60"/>
+<text class="label" x="220" y="130">A</text>
+<rect class="node" x="0" y="170" width="120" height="60"/>
+<text class="label" x="60" y="200">B</text>
+<rect class="node" x="10" y="0" width="120" height="60"/>
+<text class="label" x="70" y="30">C</text>
+<rect class="node" x="340" y="100" width="120" height="60"/>
+<text class="label" x="400" y="130">tailA</text>
+<rect class="node" x="0" y="290" width="120" height="60"/>
+<text class="label" x="60" y="320">tailB</text>
+<rect class="node" x="10" y="-120" width="120" height="60"/>
+<text class="label" x="70" y="-90">tailC</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 380 310" width="380" height="310">
+<style>
+.shape{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.2}
+.route{fill:none;stroke:#3a6ea5;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.route-pending{stroke-dasharray:4 3;opacity:0.55}
+.endpoint{fill:#3a6ea5}
+.endpoint-src{fill:#2f9159}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:10px;fill:#1d2330}
+</style>
+<rect class="shape" x="60" y="60" width="60" height="50"/>
+<text class="label" x="64" y="72">s1</text>
+<rect class="shape" x="60" y="140" width="60" height="50"/>
+<text class="label" x="64" y="152">s2</text>
+<rect class="shape" x="60" y="220" width="60" height="50"/>
+<text class="label" x="64" y="232">s3</text>
+<rect class="shape" x="160" y="60" width="60" height="50"/>
+<text class="label" x="164" y="72">s4</text>
+<rect class="shape" x="160" y="140" width="60" height="50"/>
+<text class="label" x="164" y="152">s5</text>
+<rect class="shape" x="160" y="220" width="60" height="50"/>
+<text class="label" x="164" y="232">s6</text>
+<rect class="shape" x="260" y="60" width="60" height="50"/>
+<text class="label" x="264" y="72">s7</text>
+<rect class="shape" x="260" y="140" width="60" height="50"/>
+<text class="label" x="264" y="152">s8</text>
+<rect class="shape" x="260" y="220" width="60" height="50"/>
+<text class="label" x="264" y="232">s9</text>
+<path class="route" d="M0 0 L340 0 L340 240"/>
+<circle class="endpoint endpoint-src" cx="0" cy="0" r="3"/>
+<circle class="endpoint" cx="340" cy="240" r="3"/>
+</svg>

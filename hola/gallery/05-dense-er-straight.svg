@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-184 -24 488 348" width="488" height="348">
+<style>
+.node{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.4}
+.edge{fill:none;stroke:#3a6ea5;stroke-width:1.6;stroke-linecap:round}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:#1d2330;dominant-baseline:middle;text-anchor:middle}
+</style>
+<line class="edge" x1="-20" y1="150" x2="60" y2="270"/>
+<line class="edge" x1="-20" y1="150" x2="60" y2="30"/>
+<line class="edge" x1="220" y1="150" x2="220" y2="270"/>
+<line class="edge" x1="220" y1="150" x2="60" y2="30"/>
+<line class="edge" x1="-100" y1="270" x2="-20" y2="150"/>
+<rect class="node" x="0" y="240" width="120" height="60"/>
+<text class="label" x="60" y="270">Users</text>
+<rect class="node" x="0" y="0" width="120" height="60"/>
+<text class="label" x="60" y="30">Groups</text>
+<rect class="node" x="160" y="240" width="120" height="60"/>
+<text class="label" x="220" y="270">Roles</text>
+<rect class="node" x="-80" y="120" width="120" height="60"/>
+<text class="label" x="-20" y="150">Memberships</text>
+<rect class="node" x="160" y="120" width="120" height="60"/>
+<text class="label" x="220" y="150">RolePermissions</text>
+<rect class="node" x="-160" y="240" width="120" height="60"/>
+<text class="label" x="-100" y="270">Tickets</text>
+</svg>

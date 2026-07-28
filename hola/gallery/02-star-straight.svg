@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-264 -24 648 228" width="648" height="228">
+<style>
+.node{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.4}
+.edge{fill:none;stroke:#3a6ea5;stroke-width:1.6;stroke-linecap:round}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:#1d2330;dominant-baseline:middle;text-anchor:middle}
+</style>
+<line class="edge" x1="60" y1="30" x2="-180" y2="150"/>
+<line class="edge" x1="60" y1="30" x2="-20" y2="150"/>
+<line class="edge" x1="60" y1="30" x2="140" y2="150"/>
+<line class="edge" x1="60" y1="30" x2="300" y2="150"/>
+<rect class="node" x="0" y="0" width="120" height="60"/>
+<text class="label" x="60" y="30">hub</text>
+<rect class="node" x="-240" y="120" width="120" height="60"/>
+<text class="label" x="-180" y="150">a</text>
+<rect class="node" x="-80" y="120" width="120" height="60"/>
+<text class="label" x="-20" y="150">b</text>
+<rect class="node" x="80" y="120" width="120" height="60"/>
+<text class="label" x="140" y="150">c</text>
+<rect class="node" x="240" y="120" width="120" height="60"/>
+<text class="label" x="300" y="150">d</text>
+</svg>

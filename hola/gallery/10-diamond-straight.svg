@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 -24 388 338" width="388" height="338">
+<style>
+.node{fill:#e7eaf3;stroke:#3f4f6b;stroke-width:1.4}
+.edge{fill:none;stroke:#3a6ea5;stroke-width:1.6;stroke-linecap:round}
+.label{font-family:ui-monospace,Menlo,monospace;font-size:11px;fill:#1d2330;dominant-baseline:middle;text-anchor:middle}
+</style>
+<line class="edge" x1="280" y1="160" x2="180" y2="260"/>
+<line class="edge" x1="280" y1="160" x2="60" y2="120"/>
+<line class="edge" x1="180" y1="260" x2="170" y2="30"/>
+<line class="edge" x1="60" y1="120" x2="170" y2="30"/>
+<rect class="node" x="220" y="130" width="120" height="60"/>
+<text class="label" x="280" y="160">A</text>
+<rect class="node" x="120" y="230" width="120" height="60"/>
+<text class="label" x="180" y="260">B</text>
+<rect class="node" x="0" y="90" width="120" height="60"/>
+<text class="label" x="60" y="120">C</text>
+<rect class="node" x="110" y="0" width="120" height="60"/>
+<text class="label" x="170" y="30">D</text>
+</svg>
