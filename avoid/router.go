@@ -70,6 +70,12 @@ type ConnEnd struct {
 	// Dirs is the bitmask of sides the route may enter/exit through.
 	// Zero is treated as ConnDirAll for caller convenience.
 	Dirs ConnDir
+	// NoNudge pins the route's terminal exactly at Pt: the endpoint
+	// nudging post-process leaves this end untouched, so several
+	// connectors sharing the point stack their arrowheads instead
+	// of fanning into adjacent ports. Interior-segment nudging
+	// still applies, so stacked tips can have distinct trunks.
+	NoNudge bool
 }
 
 // NewConnEnd returns a free-floating endpoint at p with all four
@@ -206,7 +212,7 @@ func DefaultPenalties() Penalties {
 		ShapeBufferDistance:     4,
 		SegmentProximityPenalty: 2,
 		IdealChannelHalfWidth:   16,
-		IdealNudgingDistance:    8,
+		IdealNudgingDistance:    12,
 	}
 }
 

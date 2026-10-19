@@ -15,102 +15,223 @@ func nudgeShared(r *Router) {
 	nudgeSharedInteriorSegments(r)
 }
 
-// nudgeSharedEndpoints redistributes routes that converge on the
-// same endpoint coordinate so each connector lands at a distinct
-// port on the host side, instead of stacking arrowheads on a single
-// point. Runs as the first nudging pass of Run() once every dirty
-// connector has a route.
+// nudgeSharedEndpoints redistributes the route terminals converging
+// on each shared endpoint coordinate so every arrowhead lands at a
+// distinct port instead of stacking. Source and destination ends
+// sharing a point fan JOINTLY: destinations take the first block of
+// ports and sources the second (each block ordered by opposite-
+// endpoint coordinate so sibling routes don't cross), so an incoming
+// tip never lands between two outgoing tails on the same side. Ends
+// fanning along different axes — one arriving horizontally, one
+// vertically — stack their fans ADJACENT rather than concentric, so
+// two arrowheads never share a point from different sides either.
 //
-// The algorithm: group connectors by endpoint coordinate (separately
-// for source and destination ends), and for each group of N
-// connectors sharing a point, fan the endpoints out along the axis
-// perpendicular to the touching segment's direction. Spacing is
-// IdealNudgingDistance. Within each fan the order matches the
-// position of the OPPOSITE endpoint, so a source above gets the
-// upper port and a source below gets the lower one — the routes
-// don't cross each other inside the fan.
+// Two refinements keep the fan honest. Pinned ends (ConnEnd.NoNudge)
+// freeze their whole axis set: one pinned end pins the group, so a
+// fanned fan never orbits a fixed centre. And a connector fanned at
+// both ends with only one bend between them (3-point route) skips
+// its second fan along the same axis — the shared middle bend
+// cannot serve two different offsets, and fanning it twice would
+// shear the route diagonal.
 //
-// Connectors with non-shared endpoints are untouched. The original
-// ConnEnd.Pt is preserved on the Connector; only the materialised
-// route's last (or first) point is shifted. Consumers reading
-// Connector.Dst().Pt still see the user-supplied coordinate.
+// **invariant:** after this pass, any two ends sharing a point and a
+// fan axis sit at least IdealNudgingDistance apart with all
+// destination ends on one side of all source ends; ends on different
+// axes clear each other by the same distance. (Free-floating
+// directionless ends with no touching segment keep their exact
+// point — there is no axis to fan them along.)
 func nudgeSharedEndpoints(r *Router) {
 	d := r.penalties.IdealNudgingDistance
 	if d <= 0 {
 		return
 	}
-	nudgeSharedSide(r, d, false) // destination side
-	nudgeSharedSide(r, d, true)  // source side
-}
-
-// nudgeSharedSide handles one end (src or dst) across every group
-// of connectors that share that endpoint. atSrc=true means the
-// SOURCE end; false means destination.
-func nudgeSharedSide(r *Router, dist float64, atSrc bool) {
-	groups := map[Point][]*Connector{}
+	// Group ends by point in deterministic connector order.
+	groups := map[Point][]endRef{}
+	var order []Point
 	for _, c := range r.Connectors() {
 		if c.route.Empty() {
 			continue // unrouted; nothing to nudge
 		}
-		var key Point
-		if atSrc {
-			key = c.src.Pt
-		} else {
-			key = c.dst.Pt
+		for _, atSrc := range []bool{true, false} {
+			var p Point
+			if atSrc {
+				p = c.src.Pt
+			} else {
+				p = c.dst.Pt
+			}
+			if _, ok := groups[p]; !ok {
+				order = append(order, p)
+			}
+			groups[p] = append(groups[p], endRef{c: c, atSrc: atSrc})
 		}
-		groups[key] = append(groups[key], c)
 	}
-	for sharedPt, group := range groups {
-		if len(group) <= 1 {
-			continue
+	// Fixed point order so short routes fanned at both ends settle
+	// identically on every run.
+	sort.Slice(order, func(i, j int) bool {
+		if order[i].X != order[j].X {
+			return order[i].X < order[j].X
 		}
-		nudgeGroup(group, sharedPt, atSrc, dist)
+		return order[i].Y < order[j].Y
+	})
+	fanned := map[*Connector]axis{}
+	for _, pt := range order {
+		fanSharedPoint(r, pt, groups[pt], d, fanned)
 	}
 }
 
-// nudgeGroup spreads one group of connectors that share sharedPt
-// along the axis perpendicular to their touching segment. All
-// connectors in the group are expected to approach sharedPt from
-// the same direction (e.g., all entering from the left); if they
-// don't, we sub-group by approach direction and nudge each sub-
-// group independently.
-func nudgeGroup(group []*Connector, sharedPt Point, atSrc bool, dist float64) {
-	// Sub-group by the direction of the touching segment so a
-	// fan-in that arrives from multiple sides doesn't try to spread
-	// itself along one axis.
-	bySegDir := map[segDir][]*Connector{}
-	for _, c := range group {
-		dir := touchingSegDir(c, atSrc)
+// endRef is one connector end sharing its point with other ends.
+type endRef struct {
+	c     *Connector
+	atSrc bool
+}
+
+// fanSharedPoint fans every end sharing pt. Ends split by fan axis
+// (perpendicular to their touching segment); each axis set places
+// destination ends first, then source ends. The first (largest) set
+// centres on pt; the second shifts outward along its own axis so the
+// two fans sit adjacent instead of concentric.
+func fanSharedPoint(r *Router, pt Point, ends []endRef, d float64, fanned map[*Connector]axis) {
+	if len(ends) <= 1 {
+		return
+	}
+	byAxis := map[axis][]endRef{}
+	for _, e := range ends {
+		dir := touchingSegDir(e.c, e.atSrc)
 		if dir == dirNone {
 			continue
 		}
-		bySegDir[dir] = append(bySegDir[dir], c)
+		ax := axisPerpendicular(dir)
+		byAxis[ax] = append(byAxis[ax], e)
 	}
-	for dir, sub := range bySegDir {
-		if len(sub) <= 1 {
+	type axisSet struct {
+		ax    axis
+		seq   []endRef // dst block then src block, each sorted
+		width float64  // (n-1)*d spanned by the fan
+	}
+	var sets []axisSet
+	for _, ax := range []axis{axisX, axisY} {
+		set := byAxis[ax]
+		if len(set) == 0 {
 			continue
 		}
-		spreadOnAxis := axisPerpendicular(dir)
-		// Order the sub-group by the position of the OPPOSITE
-		// endpoint along the spread axis — produces a fan whose
-		// routes don't cross inside the channel.
-		sort.SliceStable(sub, func(i, j int) bool {
-			pi := otherEndpoint(sub[i], atSrc)
-			pj := otherEndpoint(sub[j], atSrc)
-			if spreadOnAxis == axisY {
-				return pi.Y < pj.Y
+		if anyPinnedEnd(set) {
+			continue
+		}
+		var dsts, srcs []endRef
+		for _, e := range set {
+			if e.atSrc {
+				srcs = append(srcs, e)
+			} else {
+				dsts = append(dsts, e)
 			}
-			return pi.X < pj.X
-		})
-		n := len(sub)
-		for i, c := range sub {
-			// Symmetric offset around the shared point: indices 0..n-1
-			// map to -(n-1)/2 .. +(n-1)/2 ticks of `dist`. Odd n
-			// produces a centre port; even n straddles the centre.
-			offset := (float64(i) - float64(n-1)/2) * dist
-			shiftRouteEndpoint(c, sharedPt, offset, spreadOnAxis, atSrc)
+		}
+		// Order each block by the opposite endpoint's coordinate
+		// along the fan axis — produces fans whose routes don't
+		// cross inside the channel.
+		for _, block := range [][]endRef{dsts, srcs} {
+			sort.SliceStable(block, func(i, j int) bool {
+				pi := otherEndpoint(block[i].c, block[i].atSrc)
+				pj := otherEndpoint(block[j].c, block[j].atSrc)
+				if ax == axisY {
+					return pi.Y < pj.Y
+				}
+				return pi.X < pj.X
+			})
+		}
+		seq := append(dsts, srcs...)
+		sets = append(sets, axisSet{ax: ax, seq: seq, width: float64(len(seq)-1) * d})
+	}
+	// Larger sets hold the centre; deterministic on ties.
+	sort.SliceStable(sets, func(i, j int) bool {
+		if len(sets[i].seq) != len(sets[j].seq) {
+			return len(sets[i].seq) > len(sets[j].seq)
+		}
+		return sets[i].ax < sets[j].ax
+	})
+	for si, s := range sets {
+		// The second set's centre steps outward along its own axis
+		// past a full spacing plus its own half-width, so the two
+		// fans clear each other by at least d (the first set has
+		// no extent along the second set's axis).
+		shift := 0.0
+		if si > 0 {
+			shift = d + s.width/2
+		}
+		sign := outwardSign(r, pt, s.ax)
+		if sign != 0 && si > 0 {
+			shift *= float64(sign)
+		}
+		n := len(s.seq)
+		for i, e := range s.seq {
+			var offset float64
+			switch {
+			case sign == 0:
+				// Symmetric fan around the (possibly shifted) centre.
+				offset = shift + (float64(i)-float64(n-1)/2)*d
+			case si == 0:
+				// One-sided outward fan from the point itself.
+				offset = float64(sign) * float64(i) * d
+			default:
+				// Stacked set with an unsafe axis: fan outward
+				// from the shifted centre.
+				offset = shift + float64(sign)*float64(i)*d
+			}
+			if prev, ok := fanned[e.c]; ok && len(e.c.route.Ps) == 3 && prev == s.ax {
+				continue
+			}
+			shiftRouteEndpoint(e.c, pt, offset, s.ax, e.atSrc)
+			fanned[e.c] = s.ax
 		}
 	}
+}
+
+// anyPinnedEnd reports whether any end in the set asked to terminate
+// exactly at the shared point (ConnEnd.NoNudge on the fanned side).
+// One pinned end freezes the whole axis set: fanning the rest around
+// a fixed centre would read as a mistake, so the set stacks instead.
+func anyPinnedEnd(set []endRef) bool {
+	for _, e := range set {
+		if e.atSrc && e.c.src.NoNudge {
+			return true
+		}
+		if !e.atSrc && e.c.dst.NoNudge {
+			return true
+		}
+	}
+	return false
+}
+
+// outwardSign returns +1/-1 when fanning setAx from pt must go
+// one-sided: pt sits mid-side and setAx points into/out of the host
+// shape, so a symmetric fan would sink half the ports inside the
+// card. Returns 0 when a symmetric fan is safe — movement slides
+// along the host edge, pt is a corner or free-floating, and either
+// direction stays drawable.
+func outwardSign(r *Router, pt Point, setAx axis) int {
+	for _, s := range r.Shapes() {
+		rect := s.Rect()
+		onMinX := approxEqual(pt.X, rect.Min.X) && pt.Y > rect.Min.Y && pt.Y < rect.Max.Y
+		onMaxX := approxEqual(pt.X, rect.Max.X) && pt.Y > rect.Min.Y && pt.Y < rect.Max.Y
+		onMinY := approxEqual(pt.Y, rect.Min.Y) && pt.X > rect.Min.X && pt.X < rect.Max.X
+		onMaxY := approxEqual(pt.Y, rect.Max.Y) && pt.X > rect.Min.X && pt.X < rect.Max.X
+		if setAx == axisX {
+			switch {
+			case onMinX && !onMinY && !onMaxY:
+				return -1
+			case onMaxX && !onMinY && !onMaxY:
+				return 1
+			}
+			return 0
+		}
+		switch {
+		case onMinY && !onMinX && !onMaxX:
+			return -1
+		case onMaxY && !onMinX && !onMaxX:
+			return 1
+		}
+		return 0
+	}
+	return 0
 }
 
 // axis is the axis along which a coordinate is read.

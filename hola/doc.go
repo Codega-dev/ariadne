@@ -24,9 +24,10 @@
 // # What v0 implements
 //
 // Phases 2–4 (tree extraction + core layout + tree placement) with
-// a simplified core algorithm that re-uses the Sugiyama-style
-// layered layout from avoid's dagre clone — the same algorithm
-// glimmer already uses for auto-arrange. Tree placement uses a
+// a simplified core algorithm: a Sugiyama-style layered layout in core.go.
+// (The shared, full-featured version of that algorithm — with backbone,
+// cluster, and reverse-edge support — lives in example.com/ariadne/layered,
+// ported from glimmer's former internal clone.) Tree placement uses a
 // recursive bottom-up walk that packs each subtree into the
 // rectangle facing its parent's attachment side.
 //

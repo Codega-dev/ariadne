@@ -1,6 +1,7 @@
 package avoid
 
 import (
+	"math"
 	"testing"
 )
 
@@ -286,8 +287,8 @@ func TestNudging_SpreadsSharedInteriorSegments(t *testing.T) {
 	if x1 == x2 {
 		t.Errorf("interior stems at the same X (%g) after nudging; expected distinct positions", x1)
 	}
-	// Spacing should be IdealNudgingDistance (default 8).
-	const want = 8
+	// Spacing should be IdealNudgingDistance (default 12).
+	const want = 12
 	gap := x1 - x2
 	if gap < 0 {
 		gap = -gap
@@ -630,5 +631,190 @@ func assertAvoids(t *testing.T, p PolyLine, obs Rect) {
 		if segmentBlocked(p.Ps[i-1], p.Ps[i], []Rect{obs}) {
 			t.Errorf("segment %d (%+v -> %+v) enters obstacle %+v", i, p.Ps[i-1], p.Ps[i], obs)
 		}
+	}
+}
+
+// TestEndpointFan_SegregatesSrcAndDst covers the workflow crowding
+// shape: two tails leaving and one tip entering through the same
+// side midpoint. The fan must place the tip outside the tails'
+// span — never interleaved between them — with full nudge spacing
+// between every pair.
+func TestEndpointFan_SegregatesSrcAndDst(t *testing.T) {
+	r := NewRouter(OrthogonalRouting)
+	d := DefaultPenalties().IdealNudgingDistance
+	// Tall box; three connectors share its left-side midpoint, two
+	// leaving (src ends) and one entering (dst end).
+	r.AddShape(NewRect(Point{X: 300, Y: 0}, Point{X: 420, Y: 360}))
+	shared := Point{X: 300, Y: 180}
+	r.AddConnector(
+		NewConnEndDir(Point{X: 100, Y: 100}, ConnDirRight),
+		NewConnEndDir(shared, ConnDirLeft),
+	)
+	r.AddConnector(
+		NewConnEndDir(shared, ConnDirLeft),
+		NewConnEndDir(Point{X: 100, Y: 60}, ConnDirRight),
+	)
+	r.AddConnector(
+		NewConnEndDir(shared, ConnDirLeft),
+		NewConnEndDir(Point{X: 100, Y: 300}, ConnDirRight),
+	)
+	if _, err := r.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	conns := r.Connectors()
+	if len(conns) != 3 {
+		t.Fatalf("expected 3 connectors, got %d", len(conns))
+	}
+	// Terminals: the dst tip plus the two src tails, all near x=300.
+	tipY := conns[0].Route().Ps[len(conns[0].Route().Ps)-1].Y
+	tailYs := []float64{
+		conns[1].Route().Ps[0].Y,
+		conns[2].Route().Ps[0].Y,
+	}
+	// Full spacing between every pair.
+	for _, y := range tailYs {
+		if gap := math.Abs(y - tipY); gap < d-0.5 {
+			t.Errorf("tip/tail gap %.1f < nudge spacing %.0f", gap, d)
+		}
+	}
+	if gap := math.Abs(tailYs[0] - tailYs[1]); gap < d-0.5 {
+		t.Errorf("tail/tail gap %.1f < nudge spacing %.0f", gap, d)
+	}
+	// No interleave: the tip must sit outside the tails' span.
+	lo, hi := tailYs[0], tailYs[1]
+	if lo > hi {
+		lo, hi = hi, lo
+	}
+	if tipY > lo && tipY < hi {
+		t.Errorf("tip at y=%.1f interleaved between tails [%.1f, %.1f]", tipY, lo, hi)
+	}
+}
+
+// TestEndpointFan_SingletonTipAndTailCoincide is the minimal
+// workflow case: one tip and one tail sharing a side midpoint must
+// not land on the identical point.
+func TestEndpointFan_SingletonTipAndTailCoincide(t *testing.T) {
+	r := NewRouter(OrthogonalRouting)
+	d := DefaultPenalties().IdealNudgingDistance
+	r.AddShape(NewRect(Point{X: 300, Y: 100}, Point{X: 420, Y: 220}))
+	shared := Point{X: 300, Y: 160}
+	r.AddConnector(
+		NewConnEndDir(Point{X: 100, Y: 160}, ConnDirRight),
+		NewConnEndDir(shared, ConnDirLeft),
+	)
+	r.AddConnector(
+		NewConnEndDir(shared, ConnDirLeft),
+		NewConnEndDir(Point{X: 100, Y: 40}, ConnDirRight),
+	)
+	if _, err := r.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	conns := r.Connectors()
+	tip := conns[0].Route().Ps[len(conns[0].Route().Ps)-1]
+	tail := conns[1].Route().Ps[0]
+	gap := math.Abs(tip.Y - tail.Y)
+	if gap < d-0.5 {
+		t.Errorf("tip/tail gap %.1f < nudge spacing %.0f (tip=%+v tail=%+v)", gap, d, tip, tail)
+	}
+}
+
+// TestEndpointFan_SeparatesCrossAxisTips covers two arrowheads
+// sharing a point from perpendicular sides: stacking their fans
+// concentric would park both tips on the identical point, so the
+// second fan steps outward along its own axis instead.
+func TestEndpointFan_SeparatesCrossAxisTips(t *testing.T) {
+	r := NewRouter(OrthogonalRouting)
+	d := DefaultPenalties().IdealNudgingDistance
+	r.AddShape(NewRect(Point{X: 100, Y: 100}, Point{X: 220, Y: 220}))
+	tip := Point{X: 100, Y: 160}
+	fromLeft := r.AddConnector(
+		NewConnEndDir(Point{X: 0, Y: 160}, ConnDirRight),
+		NewConnEndDir(tip, ConnDirLeft),
+	)
+	fromAbove := r.AddConnector(
+		NewConnEndDir(Point{X: 100, Y: 0}, ConnDirDown),
+		NewConnEndDir(Point{X: 100, Y: 160}, ConnDirUp),
+	)
+	if _, err := r.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	last := func(c *Connector) Point {
+		return c.Route().Ps[len(c.Route().Ps)-1]
+	}
+	a, b := last(fromLeft), last(fromAbove)
+	if gap := math.Abs(a.X-b.X) + math.Abs(a.Y-b.Y); gap < d-0.5 {
+		t.Errorf("cross-axis tips %.1f apart, want >= %.0f (a=%+v b=%+v)", gap, d, a, b)
+	}
+	for _, c := range []*Connector{fromLeft, fromAbove} {
+		assertOrthogonal(t, c.Route())
+	}
+}
+
+
+// TestNudging_NoNudgeStacksSharedEndpoint asserts the ConnEnd.NoNudge
+// opt-out: connectors converging on the same point from the same side
+// keep the exact shared terminal instead of fanning into adjacent
+// ports. This is the many-to-one shape (several FKs into one PK row)
+// where one stacked arrowhead reads better than a fan of three.
+func TestNudging_NoNudgeStacksSharedEndpoint(t *testing.T) {
+	r := NewRouter(OrthogonalRouting)
+	target := r.AddShape(NewRect(Point{X: 240, Y: 80}, Point{X: 340, Y: 160}))
+	shared := Point{X: target.Rect().Min.X, Y: target.Rect().Center().Y}
+	for _, y := range []float64{30, 120, 210} {
+		s := r.AddShape(NewRect(Point{X: 0, Y: y - 30}, Point{X: 100, Y: y + 30}))
+		src := NewConnEndDir(Point{X: s.Rect().Max.X, Y: y}, ConnDirRight)
+		dst := NewConnEndDir(shared, ConnDirLeft)
+		dst.NoNudge = true
+		r.AddConnector(src, dst)
+	}
+	if _, err := r.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	for _, c := range r.Connectors() {
+		last := c.Route().Ps[len(c.Route().Ps)-1]
+		if last != shared {
+			t.Errorf("pinned route terminal shifted: got %+v, want %+v", last, shared)
+		}
+		assertOrthogonal(t, c.Route())
+	}
+}
+
+// TestNudging_NoNudgeKeepsOppositeSidesSeparate asserts that pinning
+// does not merge arrivals from opposite sides: two connectors sharing
+// a point but approaching along different axes still draw as two
+// arrows that merely share a tip.
+func TestNudging_NoNudgeKeepsOppositeSidesSeparate(t *testing.T) {	r := NewRouter(OrthogonalRouting)
+	tip := Point{X: 200, Y: 200}
+	mkDst := func(dirs ConnDir) ConnEnd {
+		dst := NewConnEndDir(tip, dirs)
+		dst.NoNudge = true
+		return dst
+	}
+	fromLeft := r.AddConnector(
+		NewConnEndDir(Point{X: 50, Y: 200}, ConnDirRight),
+		mkDst(ConnDirLeft),
+	)
+	fromAbove := r.AddConnector(
+		NewConnEndDir(Point{X: 200, Y: 50}, ConnDirDown),
+		mkDst(ConnDirUp),
+	)
+	if _, err := r.Run(); err != nil {
+		t.Fatalf("Run: %v", err)
+	}
+	for _, c := range []*Connector{fromLeft, fromAbove} {
+		last := c.Route().Ps[len(c.Route().Ps)-1]
+		if last != tip {
+			t.Errorf("pinned route terminal shifted: got %+v, want %+v", last, tip)
+		}
+	}
+	// The final segments must arrive along different axes —
+	// horizontal for the left arrival, vertical for the top one —
+	// or the two arrows would have merged into one.
+	tipDir := func(c *Connector) segDir {
+		ps := c.Route().Ps
+		return dirBetween(ps[len(ps)-2], ps[len(ps)-1])
+	}
+	if tipDir(fromLeft) == tipDir(fromAbove) {
+		t.Errorf("opposite-side arrivals merged: both arrive via %v", tipDir(fromLeft))
 	}
 }

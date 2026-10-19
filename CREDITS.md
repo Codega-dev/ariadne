@@ -27,6 +27,23 @@ Port of **HOLA** — "Human-like Orthogonal Network Layout."
 > *HOLA: Human-like Orthogonal Network Layout.*
 > IEEE Transactions on Visualization and Computer Graphics (TVCG), 2016.
 
+## `layered/` — Sugiyama-style layered layout
+
+Port of the **Sugiyama** layered layout method for hierarchical graphs.
+
+> Kozo Sugiyama, Shojiro Tagawa, and Mitsuhiko Toda.
+> *Methods for Visual Understanding of Hierarchical System Structures.*
+> IEEE Transactions on Systems, Man, and Cybernetics, 1981.
+
+The port follows the published method (cycle removal, longest-path
+ranking, barycenter crossing reduction, coordinate assignment) with two
+deliberate simplifications versus the later literature: DFS cycle removal
+instead of a greedy feedback-arc set, and centered coordinate packing
+instead of Brandes–Köpf. The `Spine` backbone option (a guaranteed main
+path drawn as one straight column) is our own extension, not from the
+paper. Previously glimmer's internal dagre clone; moved here so every
+consumer shares one implementation.
+
 ## Nature of this port
 
 These ports are paper-driven rather than transliterated: they follow the
