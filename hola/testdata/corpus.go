@@ -6,7 +6,7 @@
 // node, and every Edge endpoint matches a registered node.
 package testdata
 
-import "example.com/ariadne/hola"
+import "github.com/ricochet2200/ariadne/hola"
 
 // Fixture is one named layout scenario.
 type Fixture struct {

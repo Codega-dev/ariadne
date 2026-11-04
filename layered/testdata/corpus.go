@@ -5,7 +5,7 @@
 // layered-gallery CLI renders each one to SVG for visual review.
 package testdata
 
-import "example.com/ariadne/layered"
+import "github.com/ricochet2200/ariadne/layered"
 
 // Fixture is one named layout scenario.
 type Fixture struct {

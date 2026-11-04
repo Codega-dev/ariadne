@@ -3,8 +3,8 @@ package hola_test
 import (
 	"testing"
 
-	"example.com/ariadne/hola"
-	"example.com/ariadne/hola/testdata"
+	"github.com/ricochet2200/ariadne/hola"
+	"github.com/ricochet2200/ariadne/hola/testdata"
 )
 
 // TestCorpus_LayoutInvariants runs every fixture through Layout and

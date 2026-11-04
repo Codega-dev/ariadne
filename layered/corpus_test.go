@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"example.com/ariadne/layered"
-	"example.com/ariadne/layered/testdata"
+	"github.com/ricochet2200/ariadne/layered"
+	"github.com/ricochet2200/ariadne/layered/testdata"
 )
 
 // TestCorpus_LayoutInvariants runs every fixture through Arrange and

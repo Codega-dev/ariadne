@@ -17,8 +17,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"example.com/ariadne/layered"
-	"example.com/ariadne/layered/testdata"
+	"github.com/ricochet2200/ariadne/layered"
+	"github.com/ricochet2200/ariadne/layered/testdata"
 )
 
 func main() {

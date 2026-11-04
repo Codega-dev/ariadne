@@ -3,8 +3,8 @@ package avoid_test
 import (
 	"testing"
 
-	"example.com/ariadne/avoid"
-	"example.com/ariadne/avoid/testdata"
+	"github.com/ricochet2200/ariadne/avoid"
+	"github.com/ricochet2200/ariadne/avoid/testdata"
 )
 
 // TestCorpus_RouteInvariants runs every fixture in testdata through

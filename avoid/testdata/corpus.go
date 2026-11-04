@@ -9,7 +9,7 @@
 package testdata
 
 import (
-	"example.com/ariadne/avoid"
+	"github.com/ricochet2200/ariadne/avoid"
 )
 
 // Fixture is one named routing scenario. Build constructs a fresh
