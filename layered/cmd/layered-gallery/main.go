@@ -17,8 +17,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/Codega-dev/ariadne/layered"
-	"github.com/Codega-dev/ariadne/layered/testdata"
+	"github.com/ricochet2200/ariadne/layered"
+	"github.com/ricochet2200/ariadne/layered/testdata"
 )
 
 func main() {
