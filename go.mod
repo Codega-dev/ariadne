@@ -1,3 +1,3 @@
-module github.com/ricochet2200/ariadne
+module github.com/Codega-dev/ariadne
 
 go 1.22

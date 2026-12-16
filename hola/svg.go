@@ -11,7 +11,7 @@ import (
 // one straight line per edge connecting the source rectangle's
 // centre to the destination rectangle's centre. Straight lines are
 // the simplest renderer; for orthogonal arrow routing, pair hola
-// with an external connector router (github.com/ricochet2200/ariadne/avoid is the
+// with an external connector router (github.com/Codega-dev/ariadne/avoid is the
 // intended companion) and call that router's renderer instead.
 //
 // The function is deterministic — same layout and edge list, same

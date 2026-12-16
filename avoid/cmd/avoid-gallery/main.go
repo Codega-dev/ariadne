@@ -18,7 +18,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/ricochet2200/ariadne/avoid/testdata"
+	"github.com/Codega-dev/ariadne/avoid/testdata"
 )
 
 func main() {

@@ -22,7 +22,7 @@
 //
 // The package is pure computation — no widget, theme, or rendering
 // dependencies. Call it from any layout consumer; pair it with
-// github.com/ricochet2200/ariadne/avoid for edge routing.
+// github.com/Codega-dev/ariadne/avoid for edge routing.
 //
 // **invariant:** Arrange is deterministic — same nodes, edges, and Options
 // produce byte-identical Layout results.

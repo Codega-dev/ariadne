@@ -26,7 +26,7 @@
 // Phases 2–4 (tree extraction + core layout + tree placement) with
 // a simplified core algorithm: a Sugiyama-style layered layout in core.go.
 // (The shared, full-featured version of that algorithm — with backbone,
-// cluster, and reverse-edge support — lives in github.com/ricochet2200/ariadne/layered,
+// cluster, and reverse-edge support — lives in github.com/Codega-dev/ariadne/layered,
 // ported from glimmer's former internal clone.) Tree placement uses a
 // recursive bottom-up walk that packs each subtree into the
 // rectangle facing its parent's attachment side.
@@ -41,7 +41,7 @@
 // # Output format
 //
 // Layout returns positions only — node X/Y/W/H — and is otherwise
-// stateless. Edge routing is the caller's job (use github.com/ricochet2200/ariadne/avoid
+// stateless. Edge routing is the caller's job (use github.com/Codega-dev/ariadne/avoid
 // or any other orthogonal connector router). The pairing of hola
 // (positions) + avoid (routes) is the intended pipeline.
 //
