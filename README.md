@@ -25,3 +25,7 @@ stable surface.
 The algorithms are the work of their original authors — see
 [CREDITS.md](CREDITS.md). This is an independent port, not affiliated with or
 endorsed by them.
+
+## License
+
+BSD 3-Clause. See [LICENSE](LICENSE).
